@@ -1,0 +1,225 @@
+/* Action Board — meeting notes → kanban. Zero dependencies, dark rounded UI. */
+
+:root {
+  --bg:        #14141b;
+  --panel:     #1e1e29;
+  --panel-2:   #262633;
+  --line:      #34343f;
+  --text:      #e8e8f0;
+  --muted:     #9a9aab;
+  --accent:    #60a5fa;
+  --todo:      #fbbf24;
+  --doing:     #60a5fa;
+  --done:      #34d399;
+  --danger:    #ef4444;
+  --radius:    12px;
+  --shadow:    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+
+header h1 {
+  margin: 0 0 4px;
+  font-size: 26px;
+}
+.tagline {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+/* ---- Notes intake ---- */
+#intake {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 22px;
+}
+#notes {
+  width: 100%;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+#notes:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.intake-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.status {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---- Buttons ---- */
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  padding: 9px 16px;
+  background: var(--panel-2);
+  color: var(--text);
+  transition: filter .12s ease, background .12s ease;
+}
+button:hover { filter: brightness(1.15); }
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b1220;
+  font-weight: 600;
+}
+button.ghost { background: transparent; }
+button.danger { color: var(--danger); border-color: var(--danger); }
+button.danger:hover { background: rgba(239, 68, 68, 0.12); }
+
+/* ---- Board ---- */
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.column {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+}
+.column-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.column-head h2 {
+  margin: 0;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.column[data-status="todo"]  .column-head h2 { color: var(--todo); }
+.column[data-status="doing"] .column-head h2 { color: var(--doing); }
+.column[data-status="done"]  .column-head h2 { color: var(--done); }
+.count {
+  background: var(--panel-2);
+  color: var(--muted);
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 1px 9px;
+  font-weight: 600;
+}
+.cards {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 80px;
+}
+.cards.drag-over {
+  background: rgba(96, 165, 250, 0.08);
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+  border-radius: var(--radius);
+}
+.cards:empty::after {
+  content: "Drop cards here";
+  color: var(--muted);
+  opacity: .5;
+  font-size: 13px;
+  margin: auto;
+}
+
+/* ---- Card ---- */
+.card {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 10px 8px;
+  box-shadow: var(--shadow);
+  cursor: grab;
+}
+.card.dragging { opacity: .45; }
+.column[data-status="todo"]  .card { border-left-color: var(--todo); }
+.column[data-status="doing"] .card { border-left-color: var(--doing); }
+.column[data-status="done"]  .card { border-left-color: var(--done); }
+.column[data-status="done"]  .card .card-text { text-decoration: line-through; opacity: .7; }
+
+.card-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.card-text[contenteditable="true"] {
+  outline: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 2px 4px;
+  cursor: text;
+}
+.owner {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--accent);
+  background: rgba(96, 165, 250, 0.12);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.card-actions button {
+  padding: 3px 9px;
+  font-size: 13px;
+  border-radius: 7px;
+  line-height: 1;
+}
+.card-actions .spacer { flex: 1; }
+.card-actions .del { color: var(--muted); border-color: transparent; }
+.card-actions .del:hover { color: var(--danger); }
+
+/* ---- Footer ---- */
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.hint { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 720px) {
+  #board { grid-template-columns: 1fr; }
+}

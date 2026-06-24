@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Action Board — Meeting Notes → Kanban</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>🗂️ Action Board</h1>
+      <p class="tagline">Paste meeting notes → extract action items → drag them across the board.</p>
+    </header>
+
+    <!-- Notes intake -->
+    <section id="intake">
+      <textarea id="notes" rows="6" spellcheck="false"
+        placeholder="Paste your meeting notes here…
+
+Examples it will pick up:
+- [ ] @sam send the budget deck to finance
+- Action: schedule the Q3 planning call
+- TODO: review the onboarding doc
+- Maria to follow up with the vendor
+Discussion about timelines (this line is ignored)"></textarea>
+      <div class="intake-actions">
+        <button id="extract" class="primary">Extract action items</button>
+        <button id="clear-notes" class="ghost">Clear notes</button>
+        <span id="extract-status" class="status" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- Board -->
+    <section id="board">
+      <div class="column" data-status="todo">
+        <div class="column-head">
+          <h2>To Do <span class="count" id="count-todo">0</span></h2>
+        </div>
+        <div class="cards" id="col-todo" data-status="todo"></div>
+      </div>
+
+      <div class="column" data-status="doing">
+        <div class="column-head">
+          <h2>In Progress <span class="count" id="count-doing">0</span></h2>
+        </div>
+        <div class="cards" id="col-doing" data-status="doing"></div>
+      </div>
+
+      <div class="column" data-status="done">
+        <div class="column-head">
+          <h2>Done <span class="count" id="count-done">0</span></h2>
+        </div>
+        <div class="cards" id="col-done" data-status="done"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span class="hint">Drag cards between columns, or use the ◀ ▶ buttons. Double-click a card to edit. Saved in your browser.</span>
+      <button id="clear-board" class="ghost danger">Clear board</button>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
