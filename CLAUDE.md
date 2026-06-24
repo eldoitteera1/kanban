@@ -72,3 +72,86 @@ Key pieces to know before editing:
 - `style.css` — dark, rounded styling; per-column accent colors; `.cards.drag-over` drop
   highlight; done cards get a line-through.
 - `app.js` — all logic (state, extraction, render, movement, persistence).
+
+---
+
+# Original implementation plan
+
+> The plan this app was built from, kept for reference. Reflects the intended design at
+> build time; the sections above are the authoritative description of the current code.
+
+## Context
+
+The user wanted a small app that turns raw meeting notes into a to-do list, then lets them
+manage those items on a kanban board with three columns — **To Do**, **In Progress**, **Done**
+— where cards move between columns.
+
+It lives in a fresh folder (built in the same spirit as a sibling car-game project). Confirmed
+decisions:
+
+- **Extraction:** pure in-browser heuristic parsing of pasted notes — no API key, no network.
+- **Persistence + style:** `localStorage` (via a safe wrapper) and vanilla HTML/CSS/JS with
+  **zero dependencies, no build step**, openable by double-clicking `index.html`.
+
+Outcome: paste notes → click "Extract" → action items appear as To Do cards → drag (or use
+arrow buttons) to move them across columns → state survives reload.
+
+## Files
+
+- `index.html` — notes panel (textarea + "Extract action items" + "Clear notes") and the board
+  (3 columns with headers + live counts). `app.js` loaded as a plain classic `<script>`.
+- `style.css` — dark, rounded aesthetic.
+- `app.js` — single classic script holding all logic.
+
+## app.js design
+
+### Data model
+```js
+// one card
+{ id: string, text: string, owner: string|null, status: 'todo'|'doing'|'done', createdAt: number }
+let cards = [];               // full board state
+```
+
+### Safe persistence
+- `safeStore` get/set wrapper with try/catch so `localStorage` under `file://` never throws.
+- Key: `kanbanBoard` (JSON-serialized `cards`); `load()` on startup, `save()` after every mutation.
+
+### Heuristic extraction — `extractActionItems(text)`
+Split pasted text into lines; for each line decide if it's an action item and normalize it:
+- Strip leading bullets/numbering (`-`, `*`, `•`, `1.`, `1)`).
+- Treat as an item if the line has: a checkbox (`[ ]`/`[x]`); a prefix (`TODO:`, `Action:`,
+  `Action item:`, `AI:`, `Follow up:`, `Next step(s):`, `Task:`); a starting action verb
+  (`send, email, call, schedule, review, prepare, draft, create, update, fix, write, share,
+  set up, follow up, investigate, confirm, finalize, contact, book, organize, assign`, …); or an
+  assignment pattern (`@name`, `Name to <verb>`, `Name will <verb>`).
+- Capture owner from `@name` or the leading name; clean the remaining text.
+- De-duplicate against existing card text (case-insensitive). Return `{ added, duplicates }`.
+- Each new item becomes a card with `status: 'todo'`.
+
+### Rendering — `render()`
+Rebuild the three column bodies from `cards` filtered by status; each card shows text, optional
+owner chip, move controls, delete; update column counts; empty columns show a placeholder hint.
+
+### Card movement (both update `status` + `save()` + `render()`)
+1. **Drag & drop** (primary): cards `draggable`; columns are drop targets; on drop set status.
+2. **Arrow buttons** (`◀`/`▶`): shift to the previous/next column; hidden at the ends.
+
+### Other actions
+- **Delete** (`×`) removes the card.
+- **Inline edit**: double-click a card's text to edit in place (blur/Enter commits, Esc cancels).
+- **Clear notes** empties the textarea; **Clear board** wipes all cards (confirm-guarded).
+
+## Verification (end-to-end)
+
+1. Open `index.html` directly (`file://`); confirm no console errors on load.
+2. Paste mixed notes (bullets, `Action:` lines, `@owner` lines, prose, non-actions); click
+   **Extract**; confirm only real action items become To Do cards, owners are detected, and the
+   duplicate count is reported on a second extract.
+3. Drag a card To Do → In Progress → Done; repeat with the `◀`/`▶` buttons; confirm counts update.
+4. Edit a card, delete a card, reload the page, and confirm the board persisted via `localStorage`.
+5. Optional: serve over HTTP and screenshot the populated board as proof.
+
+## Notes / non-goals
+
+- No frameworks, bundler, or package manager.
+- No Claude API / network calls (heuristic extraction only).
